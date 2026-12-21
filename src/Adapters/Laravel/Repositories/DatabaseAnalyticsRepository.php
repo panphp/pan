@@ -6,6 +6,7 @@ namespace Pan\Adapters\Laravel\Repositories;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Support\Collection;
 use Pan\Contracts\AnalyticsRepository;
 use Pan\Enums\EventType;
 use Pan\PanConfiguration;
@@ -31,16 +32,16 @@ final readonly class DatabaseAnalyticsRepository implements AnalyticsRepository
      */
     public function all(): array
     {
-        /** @var array<int, Analytic> $all */
-        $all = $this->connection()->table('pan_analytics')->get()->map(fn (mixed $analytic): Analytic => new Analytic(
+        /** @var Collection<int, object{id: int|string, name: string, impressions: int|string, hovers: int|string, clicks: int|string}> $rows */
+        $rows = $this->connection()->table('pan_analytics')->get();
+
+        return $rows->map(fn (object $analytic): Analytic => new Analytic(
             id: (int) $analytic->id,
             name: $analytic->name,
             impressions: (int) $analytic->impressions,
             hovers: (int) $analytic->hovers,
             clicks: (int) $analytic->clicks,
-        ))->toArray();
-
-        return $all;
+        ))->all();
     }
 
     /**
