@@ -10,9 +10,14 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         php: ["8.3"]
+        laravel: ["12.*"]
         dependency-version: [prefer-lowest, prefer-stable]
+        include:
+          - { os: ubuntu-latest, php: "8.4", laravel: "13.*", dependency-version: prefer-stable }
+          - { os: ubuntu-latest, php: "8.5", laravel: "13.*", dependency-version: prefer-stable }
+          - { os: ubuntu-latest, php: "8.6", laravel: "^13.44", dependency-version: prefer-stable }
 
-    name: Tests P${{ matrix.php }} - ${{ matrix.os }} - ${{ matrix.dependency-version }}
+    name: Tests P${{ matrix.php }} - Laravel ${{ matrix.laravel }} - ${{ matrix.dependency-version }}
 
     steps:
       - name: Checkout
@@ -38,7 +43,7 @@ jobs:
           restore-keys: dependencies-php-${{ matrix.php }}-os-${{ matrix.os }}-version-${{ matrix.dependency-version }}-composer-
 
       - name: Install Composer dependencies
-        run: composer update --${{ matrix.dependency-version }} --no-interaction --prefer-dist
+        run: composer update --with "laravel/framework:${{ matrix.laravel }}" --${{ matrix.dependency-version }} --no-interaction --prefer-dist
 
       - name: Integration Tests
         run: php ./vendor/bin/pest
